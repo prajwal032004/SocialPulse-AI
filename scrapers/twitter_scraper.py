@@ -3,7 +3,13 @@ import logging
 import random
 from datetime import datetime
 from typing import List, Dict, Any
-from playwright.async_api import async_playwright
+try:
+    from playwright.async_api import async_playwright
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+    async_playwright = None
+
 import httpx
 
 logger = logging.getLogger("SocialPulse.TwitterScraper")
@@ -66,6 +72,9 @@ class TwitterScraper:
     async def fetch_tweets_playwright(self, keyword: str, limit: int = 15) -> List[Dict[str, Any]]:
         """Playwright-based live tweet extraction."""
         tweets = []
+        if not HAS_PLAYWRIGHT:
+            logger.warning(f"[Twitter/X] Playwright is not installed. Skipping Playwright search for '{keyword}'.")
+            return tweets
         try:
             async with async_playwright() as p:
                 browser = await p.chromium.launch(headless=True)

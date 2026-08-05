@@ -3,7 +3,12 @@ import logging
 from datetime import datetime
 from typing import List, Dict, Any
 import httpx
-from playwright.async_api import async_playwright
+try:
+    from playwright.async_api import async_playwright
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+    async_playwright = None
 
 logger = logging.getLogger("SocialPulse.RedditScraper")
 
@@ -55,6 +60,9 @@ class RedditScraper:
     async def fetch_posts_playwright(self, keyword: str, limit: int = 15) -> List[Dict[str, Any]]:
         """Fallback Playwright search if API endpoint fails."""
         posts = []
+        if not HAS_PLAYWRIGHT:
+            logger.warning(f"[Reddit] Playwright is not installed. Skipping Playwright fallback for '{keyword}'.")
+            return posts
         try:
             async with async_playwright() as p:
                 browser = await p.chromium.launch(headless=True)
