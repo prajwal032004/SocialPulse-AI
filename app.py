@@ -3,6 +3,11 @@ import io
 import json
 import os
 import sys
+
+# Windows asyncio Proactor policy required for Playwright subprocesses
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
 import pandas as pd
 import numpy as np
 import plotly.express as px
@@ -109,6 +114,8 @@ if scrape_btn or st.session_state["raw_df"].empty:
         st.error("Please enter at least one keyword.")
     else:
         with st.spinner(f"Scraping live data for {len(parsed_keywords)} keywords across {', '.join(selected_platforms)}..."):
+            if sys.platform == 'win32':
+                asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             df_result = loop.run_until_complete(run_pipeline(parsed_keywords, selected_platforms, limit_per_kw))

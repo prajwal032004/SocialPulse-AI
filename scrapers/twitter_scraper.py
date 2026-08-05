@@ -1,8 +1,13 @@
 import asyncio
 import logging
 import random
+import sys
 from datetime import datetime
 from typing import List, Dict, Any
+
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
 try:
     from playwright.async_api import async_playwright
     HAS_PLAYWRIGHT = True
